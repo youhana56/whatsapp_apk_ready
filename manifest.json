@@ -1,0 +1,8 @@
+{
+  "name": "FocusWA — WhatsApp Blocker & Filter",
+  "short_name": "FocusWA",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F5F0E8",
+  "theme_color": "#C2410C"
+}

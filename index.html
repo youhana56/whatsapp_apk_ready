@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F5F0E8" />
+<link rel="manifest" href="manifest.json" />
+<title>FocusWA — StudyDesk WhatsApp Blocker &amp; Filter</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+  :root {
+    --sd-bg: #F5F0E8;
+    --sd-surface: #FFFDF9;
+    --sd-surface-2: #EDE6D8;
+    --sd-border: #DFD5C5;
+    --sd-ink: #1C1917;
+    --sd-muted: #6B6257;
+    --sd-accent: #C2410C;
+    --sd-accent-soft: #FFEDD5;
+    --sd-sage: #2F6F4E;
+    --sd-sage-soft: #DCFCE7;
+    --sd-amber: #B45309;
+    --sd-amber-soft: #FEF3C7;
+    --sd-shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+  }
+  body.dark-mode {
+    --sd-bg: #12100E;
+    --sd-surface: #1C1916;
+    --sd-surface-2: #27221E;
+    --sd-border: #3A332C;
+    --sd-ink: #F5F0E8;
+    --sd-muted: #A89F91;
+    --sd-accent: #EA580C;
+    --sd-accent-soft: #431407;
+    --sd-sage: #34D399;
+    --sd-sage-soft: #064E3B;
+    --sd-amber: #F59E0B;
+    --sd-amber-soft: #451A03;
+    --sd-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--sd-bg);
+    color: var(--sd-ink);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+  .mono { font-family: 'DM Mono', monospace; }
+  .sd-card { background: var(--sd-surface); border: 1px solid var(--sd-border); box-shadow: var(--sd-shadow); }
+  .sd-pill-2 { background: var(--sd-surface-2); border: 1px solid var(--sd-border); color: var(--sd-ink); }
+  .sd-input { background: var(--sd-surface-2); border: 1px solid var(--sd-border); color: var(--sd-ink); }
+  .sd-btn-accent { background: var(--sd-accent); color: #FFFDF9; }
+  .sd-btn-sage { background: var(--sd-sage); color: #FFFDF9; }
+  .tab-active { background: var(--sd-accent) !important; color: #FFFDF9 !important; border-color: var(--sd-accent) !important; }
+</style>
+</head>
+<body class="min-h-screen pb-14">
+
+<header class="sticky top-0 z-30 border-b px-4 py-3 backdrop-blur-md" style="background: color-mix(in srgb, var(--sd-bg) 92%, transparent); border-color: var(--sd-border);">
+  <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm" style="background: var(--sd-sage); color: #FFFDF9;">WA</div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">FocusWA</h1>
+        <p class="text-[11px]" style="color: var(--sd-muted);">Linked WhatsApp • Contact Filter • StayFocused Lock</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="envBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold sd-pill-2">Web Preview</span>
+      <button id="themeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold sd-pill-2 cursor-pointer">Night</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+  <nav class="flex flex-wrap gap-2">
+    <button type="button" data-tab="launch" class="nav-tab tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border cursor-pointer" style="border-color: var(--sd-border);">💬 Focus WhatsApp</button>
+    <button type="button" data-tab="contacts" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border sd-card cursor-pointer">👁️ Contact Filter &amp; X</button>
+    <button type="button" data-tab="schedule" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border sd-card cursor-pointer">🔒 Lock Schedules</button>
+    <button type="button" data-tab="stats" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border sd-card cursor-pointer">📊 Daily Quota</button>
+  </nav>
+
+  <!-- TAB 1: LAUNCH & TIMER -->
+  <section id="tab-launch" class="tab-panel space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold">Open Linked WhatsApp (Phone 2)</h2>
+          <p class="text-xs" style="color: var(--sd-muted);">SIM stays in Phone 1. Scan QR once via WhatsApp → Linked Devices. Auto-closes when timer ends.</p>
+        </div>
+        <span id="lockStatusPill" class="text-xs font-bold px-3 py-1 rounded-full" style="background:var(--sd-sage-soft); color:var(--sd-sage);">Unlocked</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="sessionMinsSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Session Auto-Close Timer</label>
+          <select id="sessionMinsSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="3">3 minutes (Quick Reply)</option>
+            <option value="5" selected>5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="dailyQuotaSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Daily Limit (StayFocused)</label>
+          <select id="dailyQuotaSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="15">15 min / day</option>
+            <option value="30" selected>30 min / day</option>
+            <option value="45">45 min / day</option>
+            <option value="60">60 min / day</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold" style="color:var(--sd-muted);">ScreenZen Pause</div>
+            <div class="text-xs font-extrabold">5s Intention Delay</div>
+          </div>
+          <input id="pauseChk" type="checkbox" checked class="w-4 h-4 accent-orange-600" />
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl sd-pill-2 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold" style="color:var(--sd-muted);">Today's Usage</div>
+          <div id="todayUsageDisplay" class="text-2xl font-extrabold mono tabular-nums">0 / 30 min</div>
+        </div>
+        <button id="openWaBtn" type="button" class="px-6 py-3 rounded-xl text-sm font-extrabold sd-btn-sage cursor-pointer">Open Focus WhatsApp →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CONTACT FILTER & X HIDE -->
+  <section id="tab-contacts" class="tab-panel hidden space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold">Control Who Appears on Phone 2</h2>
+          <p class="text-xs" style="color:var(--sd-muted);">Chats hidden here disappear ONLY on this app — they stay intact on Phone 1. Every chat also gets an <strong>✕</strong> button inside WhatsApp to hide with 1 tap after replying.</p>
+        </div>
+        <select id="filterModeSelect" class="sd-input rounded-xl px-3 py-2 text-xs font-bold">
+          <option value="hide">Blacklist Mode (Hide listed + ✕)</option>
+          <option value="allow">Whitelist Mode (Show ONLY listed)</option>
+        </select>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="contactNameInput" type="text" placeholder="Exact contact or group name (e.g., Mom, Study Group)" class="sd-input flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold" />
+        <button id="addContactBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">Add</button>
+      </div>
+
+      <div id="contactsListBox" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LOCK SCHEDULES -->
+  <section id="tab-schedule" class="tab-panel hidden space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold">Study &amp; Sleep Lock Schedules</h2>
+          <p class="text-xs" style="color:var(--sd-muted);">Blocks WhatsApp automatically during focus hours (just like StayFocused / ScreenZen).</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+        <input id="schedLabelInput" type="text" placeholder="Label (e.g., Study Block)" class="sd-input rounded-xl px-3 py-2 text-xs font-semibold sm:col-span-2" />
+        <input id="schedStartInput" type="time" value="18:00" class="sd-input rounded-xl px-3 py-2 text-xs font-bold mono" />
+        <input id="schedEndInput" type="time" value="22:00" class="sd-input rounded-xl px-3 py-2 text-xs font-bold mono" />
+      </div>
+      <div class="flex items-center justify-between p-3 rounded-xl sd-pill-2">
+        <div>
+          <div class="text-xs font-extrabold">Strict Mode (StayFocused Anti-Bypass)</div>
+          <div class="text-[11px]" style="color:var(--sd-muted);">Requires typing a random 8-char code to disable an active lock or reset quota.</div>
+        </div>
+        <input id="strictModeChk" type="checkbox" class="w-4 h-4 accent-orange-600" />
+      </div>
+      <button id="addSchedBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">Add Lock Schedule</button>
+
+      <div id="schedulesListBox" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: QUOTA & STATS -->
+  <section id="tab-stats" class="tab-panel hidden space-y-4">
+    <div class="grid grid-cols-3 gap-3">
+      <div class="sd-card rounded-2xl p-4">
+        <div class="text-xs font-bold" style="color:var(--sd-muted);">Minutes Today</div>
+        <div id="statMinsToday" class="text-xl font-extrabold mt-1" style="color:var(--sd-accent);">0m</div>
+      </div>
+      <div class="sd-card rounded-2xl p-4">
+        <div class="text-xs font-bold" style="color:var(--sd-muted);">Sessions Today</div>
+        <div id="statSessions" class="text-xl font-extrabold mt-1" style="color:var(--sd-sage);">0</div>
+      </div>
+      <div class="sd-card rounded-2xl p-4">
+        <div class="text-xs font-bold" style="color:var(--sd-muted);">Filtered Contacts</div>
+        <div id="statFiltered" class="text-xl font-extrabold mt-1">0</div>
+      </div>
+    </div>
+    <div class="sd-card rounded-2xl p-4 flex items-center justify-between">
+      <span class="text-xs font-semibold" style="color:var(--sd-muted);">Reset today's usage counter (only when unlocked)</span>
+      <button id="resetTodayBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold sd-pill-2 cursor-pointer">Reset Today</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- SCREENZEN INTENTION PAUSE MODAL -->
+<div id="pauseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(20, 18, 16, 0.85); backdrop-filter: blur(8px);">
+  <div class="sd-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
+    <div class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full inline-block" style="background:var(--sd-amber-soft); color:var(--sd-amber);">ScreenZen Intention Check</div>
+    <h3 class="text-lg font-extrabold">Take a breath before opening WhatsApp</h3>
+    <p class="text-xs" style="color:var(--sd-muted);">Who do you need to reply to? Session will auto-close in <span id="pauseSessionLabel" class="font-bold">5 min</span>.</p>
+    <div id="pauseCountdownNum" class="text-5xl font-extrabold mono" style="color:var(--sd-accent);">5</div>
+    <button id="cancelPauseBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold sd-pill-2 cursor-pointer">Never mind — Back to Study</button>
+  </div>
+</div>
+
+<!-- LOCKED MODAL -->
+<div id="lockedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(20, 18, 16, 0.88); backdrop-filter: blur(8px);">
+  <div class="sd-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
+    <div class="text-3xl">🔒</div>
+    <h3 class="text-lg font-extrabold">WhatsApp Locked</h3>
+    <p id="lockedReasonText" class="text-xs" style="color:var(--sd-muted);">Daily limit reached or active Study Schedule.</p>
+    <button id="closeLockedBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">Back to Focus</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'focus_wa_v1_state';
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+
+  let state = load();
+  function load() {
+    try {
+      const r = JSON.parse(localStorage.getItem(KEY));
+      if (r) {
+        if (r.date !== todayStr()) { r.date = todayStr(); r.usedSeconds = 0; r.sessions = 0; }
+        return r;
+      }
+    } catch (e) {}
+    return {
+      dark: false,
+      date: todayStr(),
+      usedSeconds: 0,
+      sessions: 0,
+      sessionMins: 5,
+      dailyQuotaMins: 30,
+      pauseEnabled: true,
+      strictMode: false,
+      filterMode: 'hide',
+      contacts: [],
+      schedules: [
+        { id: 'sch1', label: 'Deep Study Block', start: '18:00', end: '22:00', enabled: false },
+        { id: 'sch2', label: 'Sleep Lock', start: '00:30', end: '07:00', enabled: false }
+      ]
+    };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (window.FocusWA && window.FocusWA.syncSettings) {
+      window.FocusWA.syncSettings(JSON.stringify({
+        filterMode: state.filterMode,
+        contacts: state.contacts
+      }));
+    }
+  }
+
+  // Native bridge callback from Android when user taps ✕ inside WhatsApp or session ends
+  window.onNativeHideContact = (name) => {
+    if (name && !state.contacts.includes(name)) {
+      state.contacts.push(name);
+      save();
+      renderContacts();
+      renderStats();
+    }
+  };
+  window.onNativeSessionEnded = (elapsedSecs) => {
+    state.usedSeconds += Number(elapsedSecs || 0);
+    state.sessions += 1;
+    save();
+    renderAll();
+  };
+
+  if (window.FocusWA) {
+    document.getElementById('envBadge').textContent = 'Android APK Ready';
+    document.getElementById('envBadge').style.background = 'var(--sd-sage-soft)';
+    document.getElementById('envBadge').style.color = 'var(--sd-sage)';
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('dark-mode', state.dark);
+    document.getElementById('themeBtn').textContent = state.dark ? 'Day' : 'Night';
+  }
+  applyTheme();
+  document.getElementById('themeBtn').onclick = () => { state.dark = !state.dark; save(); applyTheme(); };
+
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-tab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('sd-card'); });
+      btn.classList.add('tab-active'); btn.classList.remove('sd-card');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + btn.dataset.tab));
+    };
+  });
+
+  function getLockReason() {
+    if (state.usedSeconds >= state.dailyQuotaMins * 60) {
+      return `Daily quota reached (${state.dailyQuotaMins} min/day).`;
+    }
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    for (const s of state.schedules) {
+      if (!s.enabled) continue;
+      const [sh, sm] = s.start.split(':').map(Number);
+      const [eh, em] = s.end.split(':').map(Number);
+      const st = sh * 60 + sm, en = eh * 60 + em;
+      const inWin = st <= en ? (cur >= st && cur < en) : (cur >= st || cur < en);
+      if (inWin) return `Locked by schedule: "${s.label}" (${s.start} – ${s.end}).`;
+    }
+    return null;
+  }
+
+  function renderContacts() {
+    document.getElementById('filterModeSelect').value = state.filterMode;
+    const box = document.getElementById('contactsListBox');
+    box.innerHTML = '';
+    if (!state.contacts.length) {
+      box.innerHTML = '<div class="text-xs p-3 rounded-xl sd-pill-2" style="color:var(--sd-muted);">No contacts added yet. You can add names here OR tap the ✕ button next to any chat inside WhatsApp.</div>';
+      return;
+    }
+    state.contacts.forEach((c, idx) => {
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl sd-pill-2 flex items-center justify-between';
+      row.innerHTML = `
+        <span class="text-xs font-bold">${c}</span>
+        <button type="button" class="text-xs font-extrabold px-2.5 py-1 rounded-lg sd-btn-accent cursor-pointer">Unhide / Remove</button>
+      `;
+      row.querySelector('button').onclick = () => {
+        state.contacts.splice(idx, 1);
+        save();
+        renderContacts();
+        renderStats();
+      };
+      box.appendChild(row);
+    });
+  }
+
+  function renderSchedules() {
+    const box = document.getElementById('schedulesListBox');
+    box.innerHTML = '';
+    state.schedules.forEach((s, idx) => {
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl sd-pill-2 flex items-center justify-between gap-2';
+      row.innerHTML = `
+        <div>
+          <div class="text-xs font-extrabold">${s.label}</div>
+          <div class="text-[11px] mono" style="color:var(--sd-muted);">${s.start} → ${s.end}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="toggle-sch px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${s.enabled ? 'sd-btn-sage' : 'sd-card'}">${s.enabled ? 'Active' : 'Off'}</button>
+          <button type="button" class="del-sch px-2.5 py-1 rounded-lg text-xs font-bold sd-card cursor-pointer">✕</button>
+        </div>
+      `;
+      row.querySelector('.toggle-sch').onclick = () => { if (s.enabled && !confirmStrict('turn off this schedule')) return; s.enabled = !s.enabled; save(); renderAll(); };
+      row.querySelector('.del-sch').onclick = () => { if (s.enabled && !confirmStrict('delete this schedule')) return; state.schedules.splice(idx, 1); save(); renderAll(); };
+      box.appendChild(row);
+    });
+  }
+
+  function renderStats() {
+    const usedMin = Math.floor(state.usedSeconds / 60);
+    document.getElementById('todayUsageDisplay').textContent = `${usedMin} / ${state.dailyQuotaMins} min`;
+    document.getElementById('statMinsToday').textContent = `${usedMin}m`;
+    document.getElementById('statSessions').textContent = String(state.sessions);
+    document.getElementById('statFiltered').textContent = String(state.contacts.length);
+    const lock = getLockReason();
+    const pill = document.getElementById('lockStatusPill');
+    if (lock) {
+      pill.textContent = 'Locked';
+      pill.style.background = 'var(--sd-accent-soft)';
+      pill.style.color = 'var(--sd-accent)';
+    } else {
+      pill.textContent = 'Unlocked';
+      pill.style.background = 'var(--sd-sage-soft)';
+      pill.style.color = 'var(--sd-sage)';
+    }
+  }
+
+  function renderAll() {
+    document.getElementById('sessionMinsSelect').value = String(state.sessionMins);
+    document.getElementById('dailyQuotaSelect').value = String(state.dailyQuotaMins);
+    document.getElementById('pauseChk').checked = state.pauseEnabled;
+    document.getElementById('strictModeChk').checked = Boolean(state.strictMode);
+    renderContacts();
+    renderSchedules();
+    renderStats();
+  }
+
+  document.getElementById('sessionMinsSelect').onchange = (e) => { state.sessionMins = Number(e.target.value); save(); };
+  document.getElementById('dailyQuotaSelect').onchange = (e) => { state.dailyQuotaMins = Number(e.target.value); save(); renderStats(); };
+  document.getElementById('pauseChk').onchange = (e) => { state.pauseEnabled = e.target.checked; save(); };
+  function confirmStrict(actionLabel) {
+    if (!state.strictMode) return true;
+    const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+    const typed = prompt('Strict Mode active! Type "' + code + '" to ' + actionLabel + ':');
+    return typed && typed.trim().toUpperCase() === code;
+  }
+  document.getElementById('strictModeChk').onchange = (e) => {
+    if (!e.target.checked && state.strictMode && !confirmStrict('disable Strict Mode')) {
+      e.target.checked = true;
+      return;
+    }
+    state.strictMode = e.target.checked;
+    save();
+  };
+  document.getElementById('filterModeSelect').onchange = (e) => { state.filterMode = e.target.value; save(); };
+
+  document.getElementById('addContactBtn').onclick = () => {
+    const val = document.getElementById('contactNameInput').value.trim();
+    if (!val) return;
+    if (!state.contacts.includes(val)) state.contacts.push(val);
+    document.getElementById('contactNameInput').value = '';
+    save(); renderContacts(); renderStats();
+  };
+
+  document.getElementById('addSchedBtn').onclick = () => {
+    const label = document.getElementById('schedLabelInput').value.trim() || 'Focus Lock';
+    const start = document.getElementById('schedStartInput').value;
+    const end = document.getElementById('schedEndInput').value;
+    state.schedules.push({ id: 'sch_' + Date.now(), label, start, end, enabled: true });
+    document.getElementById('schedLabelInput').value = '';
+    save(); renderAll();
+  };
+
+  document.getElementById('resetTodayBtn').onclick = () => {
+    if (!confirmStrict('reset today quota')) return;
+    state.usedSeconds = 0; state.sessions = 0; save(); renderStats();
+  };
+
+  let pauseTimer = null;
+  function launchWhatsAppNow() {
+    const remQuota = Math.max(30, state.dailyQuotaMins * 60 - state.usedSeconds);
+    const maxSecs = Math.min(state.sessionMins * 60, remQuota);
+    if (window.FocusWA && window.FocusWA.openWhatsApp) {
+      window.FocusWA.openWhatsApp(maxSecs, JSON.stringify({ filterMode: state.filterMode, contacts: state.contacts }));
+    } else {
+      alert('In the Android APK, this opens WhatsApp Web with Desktop mode, ✕ Hide buttons, and a ' + Math.round(maxSecs / 60) + '-min auto-close timer!');
+    }
+  }
+
+  document.getElementById('openWaBtn').onclick = () => {
+    const lock = getLockReason();
+    if (lock) {
+      document.getElementById('lockedReasonText').textContent = lock;
+      const m = document.getElementById('lockedModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      return;
+    }
+    if (!state.pauseEnabled) { launchWhatsAppNow(); return; }
+    let cnt = 5;
+    document.getElementById('pauseSessionLabel').textContent = `${state.sessionMins} min`;
+    document.getElementById('pauseCountdownNum').textContent = String(cnt);
+    const pm = document.getElementById('pauseModal');
+    pm.classList.remove('hidden'); pm.classList.add('flex');
+    pauseTimer = setInterval(() => {
+      cnt--;
+      document.getElementById('pauseCountdownNum').textContent = String(cnt);
+      if (cnt <= 0) {
+        clearInterval(pauseTimer); pauseTimer = null;
+        pm.classList.add('hidden'); pm.classList.remove('flex');
+        launchWhatsAppNow();
+      }
+    }, 1000);
+  };
+
+  document.getElementById('cancelPauseBtn').onclick = () => {
+    if (pauseTimer) { clearInterval(pauseTimer); pauseTimer = null; }
+    const pm = document.getElementById('pauseModal');
+    pm.classList.add('hidden'); pm.classList.remove('flex');
+  };
+  document.getElementById('closeLockedBtn').onclick = () => {
+    const m = document.getElementById('lockedModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
