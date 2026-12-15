@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F5F0E8" />
+<link rel="manifest" href="manifest.json" />
+<title>FocusWA — WhatsApp + ScreenZen + StayFocused</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+  :root {
+    --sd-bg: #F5F0E8;
+    --sd-surface: #FFFDF9;
+    --sd-surface-2: #EDE6D8;
+    --sd-border: #DFD5C5;
+    --sd-ink: #1C1917;
+    --sd-muted: #6B6257;
+    --sd-accent: #C2410C;
+    --sd-accent-soft: #FFEDD5;
+    --sd-sage: #2F6F4E;
+    --sd-sage-soft: #DCFCE7;
+    --sd-amber: #B45309;
+    --sd-amber-soft: #FEF3C7;
+    --sd-shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+  }
+  body.dark-mode {
+    --sd-bg: #12100E;
+    --sd-surface: #1C1916;
+    --sd-surface-2: #27221E;
+    --sd-border: #3A332C;
+    --sd-ink: #F5F0E8;
+    --sd-muted: #A89F91;
+    --sd-accent: #EA580C;
+    --sd-accent-soft: #431407;
+    --sd-sage: #34D399;
+    --sd-sage-soft: #064E3B;
+    --sd-amber: #F59E0B;
+    --sd-amber-soft: #451A03;
+    --sd-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--sd-bg); color: var(--sd-ink); font-family: 'DM Sans', system-ui, sans-serif; }
+  .mono { font-family: 'DM Mono', monospace; }
+  .sd-card { background: var(--sd-surface); border: 1px solid var(--sd-border); box-shadow: var(--sd-shadow); }
+  .sd-pill-2 { background: var(--sd-surface-2); border: 1px solid var(--sd-border); color: var(--sd-ink); }
+  .sd-input { background: var(--sd-surface-2); border: 1px solid var(--sd-border); color: var(--sd-ink); }
+  .sd-btn-accent { background: var(--sd-accent); color: #FFFDF9; }
+  .sd-btn-sage { background: var(--sd-sage); color: #FFFDF9; }
+  .tab-active { background: var(--sd-accent) !important; color: #FFFDF9 !important; border-color: var(--sd-accent) !important; }
+</style>
+</head>
+<body class="min-h-screen pb-14">
+
+<header class="sticky top-0 z-30 border-b px-4 py-3 backdrop-blur-md" style="background: color-mix(in srgb, var(--sd-bg) 92%, transparent); border-color: var(--sd-border);">
+  <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm" style="background: var(--sd-sage); color: #FFFDF9;">WA</div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">FocusWA</h1>
+        <p class="text-[11px]" style="color: var(--sd-muted);">WhatsApp + ScreenZen + StayFocused</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="lockBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:var(--sd-sage-soft); color:var(--sd-sage);">Ready</span>
+      <button id="themeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold sd-pill-2 cursor-pointer">Night</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 pt-5 space-y-4">
+
+  <!-- 4 Clean Tabs: WhatsApp | ScreenZen | StayFocused | Contacts & X -->
+  <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <button type="button" data-tab="home" class="nav-tab tab-active py-2.5 px-2 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--sd-border);">💬 WhatsApp</button>
+    <button type="button" data-tab="screenzen" class="nav-tab py-2.5 px-2 rounded-xl text-xs font-bold border sd-card cursor-pointer">🧘 ScreenZen</button>
+    <button type="button" data-tab="stayfocused" class="nav-tab py-2.5 px-2 rounded-xl text-xs font-bold border sd-card cursor-pointer">🛡️ StayFocused</button>
+    <button type="button" data-tab="contacts" class="nav-tab py-2.5 px-2 rounded-xl text-xs font-bold border sd-card cursor-pointer">👁️ Contacts &amp; ✕</button>
+  </nav>
+
+  <!-- TAB 1: CONNECT & OPEN WHATSAPP -->
+  <section id="tab-home" class="tab-panel space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold">Send &amp; Receive WhatsApp on Phone 2 (No Browser Needed)</h2>
+        <p class="text-xs mt-1" style="color: var(--sd-muted);">FocusWA has its own built-in WhatsApp engine. Just tap <strong>Open Focus WhatsApp</strong> on Phone 2, scan the QR once from Phone 1 (<strong>WhatsApp → ⋮ → Linked Devices</strong>), and send/receive normally.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-3 rounded-xl sd-pill-2">
+          <div class="text-[10px] font-bold uppercase" style="color:var(--sd-muted);">Opens Left</div>
+          <div id="opensLeftStat" class="text-lg font-extrabold mono mt-0.5" style="color:var(--sd-sage);">5 / 5</div>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2">
+          <div class="text-[10px] font-bold uppercase" style="color:var(--sd-muted);">Time Today</div>
+          <div id="timeTodayStat" class="text-lg font-extrabold mono mt-0.5">0 / 20m</div>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2">
+          <div class="text-[10px] font-bold uppercase" style="color:var(--sd-muted);">Hidden Chats</div>
+          <div id="hiddenCountStat" class="text-lg font-extrabold mono mt-0.5" style="color:var(--sd-accent);">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="openWaBtn" type="button" class="flex-1 py-3.5 px-5 rounded-xl text-sm font-extrabold sd-btn-sage cursor-pointer">Open Focus WhatsApp →</button>
+        <button id="connectQrBtn" type="button" class="py-3.5 px-4 rounded-xl text-xs font-bold sd-pill-2 cursor-pointer">How to Connect QR?</button>
+      </div>
+    </div>
+
+    <div class="sd-card rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-extrabold">Quick Study Lock</div>
+        <div class="text-xs" style="color:var(--sd-muted);">Locks WhatsApp immediately for focus time.</div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" data-quicklock="30" class="quick-lock-btn px-3 py-2 rounded-xl text-xs font-bold sd-pill-2 cursor-pointer">30m</button>
+        <button type="button" data-quicklock="60" class="quick-lock-btn px-3 py-2 rounded-xl text-xs font-bold sd-pill-2 cursor-pointer">1h</button>
+        <button type="button" data-quicklock="120" class="quick-lock-btn px-3 py-2 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">2h</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SCREENZEN -->
+  <section id="tab-screenzen" class="tab-panel hidden space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div>
+        <h2 class="text-base font-extrabold">🧘 ScreenZen Mindfulness &amp; Friction</h2>
+        <p class="text-xs" style="color:var(--sd-muted);">Stops impulsive opening with breathing pauses, open limits, and cooldowns.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="pauseSecsSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Breathing Pause Before Opening</label>
+          <select id="pauseSecsSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="0">No Pause (0s)</option>
+            <option value="5" selected>5s Breathing Pause</option>
+            <option value="10">10s Deep Breath</option>
+            <option value="15">15s Strict Pause</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="maxOpensSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Max Opens Per Day</label>
+          <select id="maxOpensSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="3">3 opens / day</option>
+            <option value="5" selected>5 opens / day</option>
+            <option value="8">8 opens / day</option>
+            <option value="15">15 opens / day</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="cooldownSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Cooldown Between Opens</label>
+          <select id="cooldownSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="0">None</option>
+            <option value="10" selected>10 min cooldown</option>
+            <option value="20">20 min cooldown</option>
+            <option value="30">30 min cooldown</option>
+          </select>
+        </div>
+        <label class="p-3 rounded-xl sd-pill-2 flex items-center justify-between cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold">Ask Intention Prompt</div>
+            <div class="text-[10px]" style="color:var(--sd-muted);">"Who are you messaging?"</div>
+          </div>
+          <input id="intentionChk" type="checkbox" checked class="w-4 h-4 accent-orange-600" />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STAYFOCUSED -->
+  <section id="tab-stayfocused" class="tab-panel hidden space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div>
+        <h2 class="text-base font-extrabold">🛡️ StayFocused Time Limits &amp; Strict Locks</h2>
+        <p class="text-xs" style="color:var(--sd-muted);">Hard daily time quotas, auto-close session timer, schedules, and anti-bypass Strict Mode.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="sessionMinsSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Session Auto-Close Timer</label>
+          <select id="sessionMinsSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="3">3 minutes</option>
+            <option value="5" selected>5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl sd-pill-2">
+          <label for="dailyQuotaSelect" class="block text-[11px] font-bold mb-1" style="color:var(--sd-muted);">Daily Total Minutes Limit</label>
+          <select id="dailyQuotaSelect" class="bg-transparent w-full text-sm font-extrabold outline-none">
+            <option value="15">15 min / day</option>
+            <option value="20" selected>20 min / day</option>
+            <option value="30">30 min / day</option>
+            <option value="60">60 min / day</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="p-3 rounded-xl sd-pill-2 flex items-center justify-between cursor-pointer">
+        <div>
+          <div class="text-xs font-extrabold">Strict Mode (Anti-Bypass)</div>
+          <div class="text-[11px]" style="color:var(--sd-muted);">Requires typing a random 8-char code to disable locks or reset stats.</div>
+        </div>
+        <input id="strictModeChk" type="checkbox" class="w-4 h-4 accent-orange-600" />
+      </label>
+
+      <div class="pt-2 border-t space-y-2.5" style="border-color:var(--sd-border);">
+        <div class="text-xs font-extrabold">Lock Schedules</div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="schedLabelInput" type="text" placeholder="Study Block" class="sd-input rounded-xl px-3 py-2 text-xs font-semibold" />
+          <input id="schedStartInput" type="time" value="18:00" class="sd-input rounded-xl px-2 py-2 text-xs font-bold mono" />
+          <input id="schedEndInput" type="time" value="22:00" class="sd-input rounded-xl px-2 py-2 text-xs font-bold mono" />
+        </div>
+        <button id="addSchedBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">+ Add Lock Schedule</button>
+        <div id="schedulesListBox" class="space-y-2"></div>
+      </div>
+
+      <button id="resetTodayBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold sd-pill-2 cursor-pointer">Reset Today's Opens &amp; Minutes</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: CONTACT FILTER & X HIDE -->
+  <section id="tab-contacts" class="tab-panel hidden space-y-4">
+    <div class="sd-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold">Contact Filter (Phone 2 Only)</h2>
+          <p class="text-xs" style="color:var(--sd-muted);">Hidden chats disappear ONLY here — untouched on Phone 1. Tap <strong>✕</strong> next to any chat inside WhatsApp after replying.</p>
+        </div>
+        <select id="filterModeSelect" class="sd-input rounded-xl px-3 py-2 text-xs font-bold">
+          <option value="hide">Hide Listed (+ ✕ taps)</option>
+          <option value="allow">Show ONLY Listed</option>
+        </select>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="contactNameInput" type="text" placeholder="Exact contact or group name (e.g., Mom, Study Group)" class="sd-input flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold" />
+        <button id="addContactBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">Add</button>
+      </div>
+
+      <div id="contactsListBox" class="space-y-2"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- LINK QR GUIDE MODAL -->
+<div id="qrGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(20, 18, 16, 0.85); backdrop-filter: blur(8px);">
+  <div class="sd-card rounded-3xl max-w-md w-full p-6 space-y-4">
+    <h3 class="text-lg font-extrabold">Connect Without Any Browser (3 Steps)</h3>
+    <ol class="text-xs space-y-2.5 list-decimal pl-4" style="color:var(--sd-muted);">
+      <li><strong>No browser needed:</strong> Install <strong>FocusWA-APK</strong> on Phone 2 (it has its own built-in WhatsApp viewer).</li>
+      <li>Tap <strong>Open Focus WhatsApp</strong> on Phone 2 — a <strong>QR Code</strong> appears automatically (tap <em>↻ QR / Reload</em> if needed).</li>
+      <li>On Phone 1 (with your SIM), open regular <strong>WhatsApp → ⋮ → Linked Devices → Link a Device</strong> and scan the QR on Phone 2. Now you can send &amp; receive messages on both phones!</li>
+    </ol>
+    <div class="flex gap-2 pt-1">
+      <button id="closeQrGuideBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold sd-btn-sage cursor-pointer">Got It!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENZEN INTENTION PAUSE MODAL -->
+<div id="pauseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(20, 18, 16, 0.86); backdrop-filter: blur(8px);">
+  <div class="sd-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
+    <div class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full inline-block" style="background:var(--sd-amber-soft); color:var(--sd-amber);">ScreenZen Pause</div>
+    <h3 class="text-lg font-extrabold">Take a slow breath...</h3>
+    <p class="text-xs" style="color:var(--sd-muted);">Auto-closes after <span id="pauseSessionLabel" class="font-bold">5 min</span>.</p>
+    <div id="pauseCountdownNum" class="text-5xl font-extrabold mono" style="color:var(--sd-accent);">5</div>
+    <input id="intentionInput" type="text" placeholder="Who are you messaging? (optional)" class="sd-input w-full rounded-xl px-3 py-2 text-xs font-semibold text-center" />
+    <button id="cancelPauseBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold sd-pill-2 cursor-pointer">Wait — Back to Study</button>
+  </div>
+</div>
+
+<!-- INTERACTIVE WEB PREVIEW SIMULATOR (Canvas / PC Preview) -->
+<div id="simWaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(20, 18, 16, 0.88); backdrop-filter: blur(8px);">
+  <div class="sd-card rounded-2xl max-w-md w-full overflow-hidden">
+    <div class="px-4 py-3 flex items-center justify-between" style="background:#292524; color:#FDBA74;">
+      <span id="simTimerText" class="text-xs font-extrabold mono">FocusWA Timer: 05:00 left</span>
+      <button id="simCloseBtn" type="button" class="px-3 py-1 rounded-lg text-[11px] font-bold sd-btn-accent cursor-pointer">Lock &amp; Exit</button>
+    </div>
+    <div class="p-4 space-y-2">
+      <div class="text-[11px] font-bold" style="color:var(--sd-muted);">Preview Mode (Inside Android APK this is live WhatsApp with QR + Send/Receive). Tap <strong>✕</strong> on any chat to hide it:</div>
+      <div id="simChatsList" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCKED MODAL -->
+<div id="lockedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(20, 18, 16, 0.88); backdrop-filter: blur(8px);">
+  <div class="sd-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
+    <div class="text-3xl">🔒</div>
+    <h3 class="text-lg font-extrabold">WhatsApp Locked</h3>
+    <p id="lockedReasonText" class="text-xs" style="color:var(--sd-muted);">Locked</p>
+    <button id="closeLockedBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold sd-btn-accent cursor-pointer">Back to Focus</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'focus_wa_v3_state';
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+
+  let state = load();
+  function load() {
+    try {
+      const r = JSON.parse(localStorage.getItem(KEY));
+      if (r) {
+        if (r.date !== todayStr()) { r.date = todayStr(); r.usedSeconds = 0; r.sessions = 0; r.lastClosedAt = 0; }
+        return r;
+      }
+    } catch (e) {}
+    return {
+      dark: false,
+      date: todayStr(),
+      usedSeconds: 0,
+      sessions: 0,
+      lastClosedAt: 0,
+      quickLockUntil: 0,
+      pauseSecs: 5,
+      sessionMins: 5,
+      maxOpens: 5,
+      cooldownMins: 10,
+      dailyQuotaMins: 20,
+      askIntention: true,
+      strictMode: false,
+      filterMode: 'hide',
+      contacts: [],
+      schedules: [
+        { id: 'sch1', label: 'Deep Study Block', start: '18:00', end: '22:00', enabled: false },
+        { id: 'sch2', label: 'Sleep Lock', start: '00:30', end: '07:00', enabled: false }
+      ]
+    };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (window.FocusWA && window.FocusWA.syncSettings) {
+      window.FocusWA.syncSettings(JSON.stringify({ filterMode: state.filterMode, contacts: state.contacts }));
+    }
+  }
+
+  window.onNativeHideContact = (name) => {
+    if (name && !state.contacts.includes(name)) {
+      state.contacts.push(name); save(); renderAll();
+    }
+  };
+  window.onNativeSessionEnded = (elapsedSecs) => {
+    state.usedSeconds += Number(elapsedSecs || 0);
+    state.sessions += 1;
+    state.lastClosedAt = Date.now();
+    save(); renderAll();
+  };
+
+  function applyTheme() {
+    document.body.classList.toggle('dark-mode', state.dark);
+    document.getElementById('themeBtn').textContent = state.dark ? 'Day' : 'Night';
+  }
+  applyTheme();
+  document.getElementById('themeBtn').onclick = () => { state.dark = !state.dark; save(); applyTheme(); };
+
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-tab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('sd-card'); });
+      btn.classList.add('tab-active'); btn.classList.remove('sd-card');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + btn.dataset.tab));
+    };
+  });
+
+  function confirmStrict(label) {
+    if (!state.strictMode) return true;
+    const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+    const typed = prompt('Strict Mode! Type "' + code + '" to ' + label + ':');
+    return typed && typed.trim().toUpperCase() === code;
+  }
+
+  function getLockReason() {
+    if (state.quickLockUntil && Date.now() < state.quickLockUntil) {
+      return `Quick Study Lock active (${Math.ceil((state.quickLockUntil - Date.now()) / 60000)} min left).`;
+    }
+    if (state.sessions >= state.maxOpens) {
+      return `ScreenZen: Daily opens limit reached (${state.maxOpens}/${state.maxOpens}).`;
+    }
+    if (state.usedSeconds >= state.dailyQuotaMins * 60) {
+      return `StayFocused: Daily time limit reached (${state.dailyQuotaMins} min/day).`;
+    }
+    if (state.cooldownMins > 0 && state.lastClosedAt) {
+      const elapsedM = (Date.now() - state.lastClosedAt) / 60000;
+      if (elapsedM < state.cooldownMins) {
+        return `ScreenZen Cooldown: wait ${Math.ceil(state.cooldownMins - elapsedM)} more min.`;
+      }
+    }
+    const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+    for (const s of state.schedules) {
+      if (!s.enabled) continue;
+      const [sh, sm] = s.start.split(':').map(Number), [eh, em] = s.end.split(':').map(Number);
+      const st = sh * 60 + sm, en = eh * 60 + em;
+      if (st <= en ? (cur >= st && cur < en) : (cur >= st || cur < en)) {
+        return `StayFocused Schedule "${s.label}" (${s.start} – ${s.end}).`;
+      }
+    }
+    return null;
+  }
+
+  function renderContacts() {
+    document.getElementById('filterModeSelect').value = state.filterMode;
+    const box = document.getElementById('contactsListBox');
+    box.innerHTML = '';
+    if (!state.contacts.length) {
+      box.innerHTML = '<div class="text-xs p-3 rounded-xl sd-pill-2" style="color:var(--sd-muted);">No contacts added yet. Add names here OR tap ✕ next to any chat inside WhatsApp.</div>';
+      return;
+    }
+    state.contacts.forEach((c, idx) => {
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl sd-pill-2 flex items-center justify-between';
+      row.innerHTML = `<span class="text-xs font-bold">${c}</span><button type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg sd-btn-accent cursor-pointer">Remove</button>`;
+      row.querySelector('button').onclick = () => { state.contacts.splice(idx, 1); save(); renderAll(); };
+      box.appendChild(row);
+    });
+  }
+
+  function renderSchedules() {
+    const box = document.getElementById('schedulesListBox');
+    box.innerHTML = '';
+    state.schedules.forEach((s, idx) => {
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl sd-pill-2 flex items-center justify-between gap-2';
+      row.innerHTML = `
+        <div><div class="text-xs font-extrabold">${s.label}</div><div class="text-[11px] mono" style="color:var(--sd-muted);">${s.start} → ${s.end}</div></div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="toggle-sch px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${s.enabled ? 'sd-btn-sage' : 'sd-card'}">${s.enabled ? 'Active' : 'Off'}</button>
+          <button type="button" class="del-sch px-2.5 py-1 rounded-lg text-xs font-bold sd-card cursor-pointer">✕</button>
+        </div>
+      `;
+      row.querySelector('.toggle-sch').onclick = () => { if (s.enabled && !confirmStrict('turn off schedule')) return; s.enabled = !s.enabled; save(); renderAll(); };
+      row.querySelector('.del-sch').onclick = () => { if (s.enabled && !confirmStrict('delete schedule')) return; state.schedules.splice(idx, 1); save(); renderAll(); };
+      box.appendChild(row);
+    });
+  }
+
+  function renderAll() {
+    document.getElementById('pauseSecsSelect').value = String(state.pauseSecs);
+    document.getElementById('sessionMinsSelect').value = String(state.sessionMins);
+    document.getElementById('maxOpensSelect').value = String(state.maxOpens);
+    document.getElementById('cooldownSelect').value = String(state.cooldownMins);
+    document.getElementById('dailyQuotaSelect').value = String(state.dailyQuotaMins);
+    document.getElementById('intentionChk').checked = Boolean(state.askIntention);
+    document.getElementById('strictModeChk').checked = Boolean(state.strictMode);
+
+    document.getElementById('opensLeftStat').textContent = `${Math.max(0, state.maxOpens - state.sessions)} / ${state.maxOpens}`;
+    document.getElementById('timeTodayStat').textContent = `${Math.floor(state.usedSeconds / 60)} / ${state.dailyQuotaMins}m`;
+    document.getElementById('hiddenCountStat').textContent = String(state.contacts.length);
+
+    const lock = getLockReason();
+    const pill = document.getElementById('lockBadge');
+    pill.textContent = lock ? 'Locked' : (window.FocusWA ? 'APK Ready' : 'Ready');
+    pill.style.background = lock ? 'var(--sd-accent-soft)' : 'var(--sd-sage-soft)';
+    pill.style.color = lock ? 'var(--sd-accent)' : 'var(--sd-sage)';
+
+    renderContacts();
+    renderSchedules();
+  }
+
+  document.getElementById('pauseSecsSelect').onchange = (e) => { state.pauseSecs = Number(e.target.value); save(); };
+  document.getElementById('sessionMinsSelect').onchange = (e) => { state.sessionMins = Number(e.target.value); save(); };
+  document.getElementById('maxOpensSelect').onchange = (e) => { state.maxOpens = Number(e.target.value); save(); renderAll(); };
+  document.getElementById('cooldownSelect').onchange = (e) => { state.cooldownMins = Number(e.target.value); save(); };
+  document.getElementById('dailyQuotaSelect').onchange = (e) => { state.dailyQuotaMins = Number(e.target.value); save(); renderAll(); };
+  document.getElementById('intentionChk').onchange = (e) => { state.askIntention = e.target.checked; save(); };
+  document.getElementById('filterModeSelect').onchange = (e) => { state.filterMode = e.target.value; save(); };
+  document.getElementById('strictModeChk').onchange = (e) => {
+    if (!e.target.checked && state.strictMode && !confirmStrict('disable Strict Mode')) { e.target.checked = true; return; }
+    state.strictMode = e.target.checked; save();
+  };
+
+  document.querySelectorAll('.quick-lock-btn').forEach(btn => {
+    btn.onclick = () => { state.quickLockUntil = Date.now() + Number(btn.dataset.quicklock) * 60000; save(); renderAll(); };
+  });
+
+  document.getElementById('addContactBtn').onclick = () => {
+    const val = document.getElementById('contactNameInput').value.trim();
+    if (!val) return;
+    if (!state.contacts.includes(val)) state.contacts.push(val);
+    document.getElementById('contactNameInput').value = '';
+    save(); renderAll();
+  };
+  document.getElementById('addSchedBtn').onclick = () => {
+    const label = document.getElementById('schedLabelInput').value.trim() || 'Study Lock';
+    state.schedules.push({ id: 'sch_' + Date.now(), label, start: document.getElementById('schedStartInput').value, end: document.getElementById('schedEndInput').value, enabled: true });
+    document.getElementById('schedLabelInput').value = '';
+    save(); renderAll();
+  };
+  document.getElementById('resetTodayBtn').onclick = () => {
+    if (!confirmStrict('reset today stats')) return;
+    state.usedSeconds = 0; state.sessions = 0; state.lastClosedAt = 0; state.quickLockUntil = 0;
+    save(); renderAll();
+  };
+
+  document.getElementById('connectQrBtn').onclick = () => {
+    const m = document.getElementById('qrGuideModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+  };
+  document.getElementById('closeQrGuideBtn').onclick = () => {
+    const m = document.getElementById('qrGuideModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+  };
+
+  let simTimer = null, simRem = 0, simElapsed = 0;
+  function openSimModal(maxSecs) {
+    simRem = maxSecs; simElapsed = 0;
+    const sampleChats = ['Mom', 'Study Group (ECU)', 'Pharma Friends', 'Intelcia Shift', 'Random Channel'];
+    const listEl = document.getElementById('simChatsList');
+    function drawSimChats() {
+      listEl.innerHTML = '';
+      sampleChats.forEach(name => {
+        const low = name.toLowerCase();
+        const match = state.contacts.some(c => c && low.includes(c.toLowerCase()));
+        const hidden = state.filterMode === 'allow' ? (state.contacts.length > 0 && !match) : match;
+        if (hidden) return;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl sd-pill-2 flex items-center justify-between';
+        row.innerHTML = `<div><div class="text-xs font-extrabold">${name}</div><div class="text-[11px]" style="color:var(--sd-muted);">Tap ✕ to hide on Phone 2 only</div></div><button type="button" class="w-6 h-6 rounded-full text-xs font-extrabold sd-btn-accent cursor-pointer">✕</button>`;
+        row.querySelector('button').onclick = () => { window.onNativeHideContact(name); drawSimChats(); };
+        listEl.appendChild(row);
+      });
+    }
+    drawSimChats();
+    const m = document.getElementById('simWaModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+    if (simTimer) clearInterval(simTimer);
+    simTimer = setInterval(() => {
+      simRem--; simElapsed++;
+      document.getElementById('simTimerText').textContent = `FocusWA Timer: ${String(Math.floor(simRem/60)).padStart(2,'0')}:${String(simRem%60).padStart(2,'0')} left`;
+      if (simRem <= 0) closeSimModal();
+    }, 1000);
+  }
+  function closeSimModal() {
+    if (simTimer) { clearInterval(simTimer); simTimer = null; }
+    const m = document.getElementById('simWaModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+    window.onNativeSessionEnded(simElapsed);
+  }
+  document.getElementById('simCloseBtn').onclick = closeSimModal;
+
+  let pauseTimer = null;
+  function launchWhatsAppNow() {
+    const remQuota = Math.max(30, state.dailyQuotaMins * 60 - state.usedSeconds);
+    const maxSecs = Math.min(state.sessionMins * 60, remQuota);
+    if (window.FocusWA && window.FocusWA.openWhatsApp) {
+      window.FocusWA.openWhatsApp(maxSecs, JSON.stringify({ filterMode: state.filterMode, contacts: state.contacts }));
+    } else {
+      openSimModal(maxSecs);
+    }
+  }
+
+  document.getElementById('openWaBtn').onclick = () => {
+    const lock = getLockReason();
+    if (lock) {
+      document.getElementById('lockedReasonText').textContent = lock;
+      const m = document.getElementById('lockedModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      return;
+    }
+    if (!state.pauseSecs) { launchWhatsAppNow(); return; }
+    let cnt = state.pauseSecs;
+    document.getElementById('pauseSessionLabel').textContent = `${state.sessionMins} min`;
+    document.getElementById('pauseCountdownNum').textContent = String(cnt);
+    document.getElementById('intentionInput').classList.toggle('hidden', !state.askIntention);
+    document.getElementById('intentionInput').value = '';
+    const pm = document.getElementById('pauseModal');
+    pm.classList.remove('hidden'); pm.classList.add('flex');
+    pauseTimer = setInterval(() => {
+      cnt--;
+      document.getElementById('pauseCountdownNum').textContent = String(cnt);
+      if (cnt <= 0) {
+        clearInterval(pauseTimer); pauseTimer = null;
+        pm.classList.add('hidden'); pm.classList.remove('flex');
+        launchWhatsAppNow();
+      }
+    }, 1000);
+  };
+
+  document.getElementById('cancelPauseBtn').onclick = () => {
+    if (pauseTimer) { clearInterval(pauseTimer); pauseTimer = null; }
+    const pm = document.getElementById('pauseModal');
+    pm.classList.add('hidden'); pm.classList.remove('flex');
+  };
+  document.getElementById('closeLockedBtn').onclick = () => {
+    const m = document.getElementById('lockedModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
