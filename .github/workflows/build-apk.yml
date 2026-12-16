@@ -12,10 +12,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Configure Maven Mirror (Avoid 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/mirror.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                all { ArtifactRepository repo ->
+                  if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org')) {
+                    repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                  }
+                }
+              }
+            }
+            repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org')) {
+                  repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                }
+              }
+            }
+          }
+          EOF
       - name: Prepare www & Capacitor
         run: |
           mkdir -p www
@@ -31,6 +55,9 @@ jobs:
           s = open(p).read()
           if "android.permission.INTERNET" not in s:
               s = s.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\" />\n    <application", 1)
+          queries_block = "<queries>\n        <package android:name=\"com.whatsapp\" />\n        <package android:name=\"com.whatsapp.w4b\" />\n    </queries>\n    <application"
+          if "<queries>" not in s:
+              s = s.replace("<application", queries_block, 1)
           open(p, "w").write(s)
 
           bg = "android/build.gradle"
