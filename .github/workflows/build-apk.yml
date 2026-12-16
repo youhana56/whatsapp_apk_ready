@@ -55,7 +55,7 @@ jobs:
           s = open(p).read()
           if "android.permission.INTERNET" not in s:
               s = s.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\" />\n    <application", 1)
-          queries_block = "<queries>\n        <package android:name=\"com.whatsapp\" />\n        <package android:name=\"com.whatsapp.w4b\" />\n    </queries>\n    <application"
+          queries_block = "<queries>\n        <package android:name=\"com.whatsapp\" />\n        <package android:name=\"com.whatsapp.w4b\" />\n        <intent><action android:name=\"android.intent.action.VIEW\" /><data android:scheme=\"whatsapp\" /></intent>\n    </queries>\n    <application"
           if "<queries>" not in s:
               s = s.replace("<application", queries_block, 1)
           open(p, "w").write(s)
