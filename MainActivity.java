@@ -155,14 +155,9 @@ public class MainActivity extends BridgeActivity {
                 }
                 filePathCallback = callback;
                 try {
-                    Intent intent;
-                    if (fileChooserParams != null) {
-                        intent = fileChooserParams.createIntent();
-                    } else {
-                        intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("*/*");
-                    }
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
                     intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                     startActivityForResult(intent, FILE_CHOOSER_REQ);
                     return true;
@@ -229,9 +224,10 @@ public class MainActivity extends BridgeActivity {
             + "var btn = document.querySelector('button[aria-label=\"Attach\"], [data-icon=\"plus\"], [data-icon=\"attach-menu-plus\"]');"
             + "if (btn) { btn.click(); }"
             + "setTimeout(function(){"
-            + "  var docInp = document.querySelector('input[type=\"file\"][accept=\"*\"], input[type=\"file\"]');"
+            + "  var all = Array.prototype.slice.call(document.querySelectorAll('input[type=\"file\"]'));"
+            + "  var docInp = document.querySelector('input[type=\"file\"][accept=\"*\"]') || all.filter(function(el){ var a = el.getAttribute('accept') || ''; return a === '*' || a.indexOf('pdf') !== -1 || a.indexOf('image') === -1; })[0] || all[0];"
             + "  if (docInp) { docInp.click(); }"
-            + "}, 250);"
+            + "}, 300);"
             + "})();";
         waWebView.evaluateJavascript(js, null);
     }
