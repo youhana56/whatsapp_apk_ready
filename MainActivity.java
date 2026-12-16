@@ -20,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -91,30 +92,38 @@ public class MainActivity extends BridgeActivity {
 
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
-        topBar.setPadding(24, 18, 24, 18);
+        topBar.setPadding(16, 14, 16, 14);
         topBar.setBackgroundColor(Color.parseColor("#292524"));
         topBar.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView timerText = new TextView(this);
         timerText.setTextColor(Color.parseColor("#FDBA74"));
-        timerText.setTextSize(14f);
+        timerText.setTextSize(13f);
         timerText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        TextView attachBtn = new TextView(this);
+        attachBtn.setText("File");
+        attachBtn.setTextColor(Color.WHITE);
+        attachBtn.setBackgroundColor(Color.parseColor("#0F766E"));
+        attachBtn.setPadding(16, 10, 16, 10);
+        attachBtn.setOnClickListener(v -> triggerAttachDocument());
+
         TextView qrBtn = new TextView(this);
-        qrBtn.setText("↻ QR / Reload");
+        qrBtn.setText("QR");
         qrBtn.setTextColor(Color.WHITE);
         qrBtn.setBackgroundColor(Color.parseColor("#2F6F4E"));
-        qrBtn.setPadding(20, 10, 20, 10);
+        qrBtn.setPadding(16, 10, 16, 10);
         qrBtn.setOnClickListener(v -> { if (waWebView != null) waWebView.reload(); });
 
         TextView closeBtn = new TextView(this);
-        closeBtn.setText("Lock & Exit");
+        closeBtn.setText("Exit");
         closeBtn.setTextColor(Color.WHITE);
         closeBtn.setBackgroundColor(Color.parseColor("#C2410C"));
-        closeBtn.setPadding(20, 10, 20, 10);
+        closeBtn.setPadding(16, 10, 16, 10);
         closeBtn.setOnClickListener(v -> closeWhatsAppOverlay());
 
         topBar.addView(timerText);
+        topBar.addView(attachBtn);
         topBar.addView(qrBtn);
         topBar.addView(closeBtn);
 
@@ -146,17 +155,30 @@ public class MainActivity extends BridgeActivity {
                 }
                 filePathCallback = callback;
                 try {
-                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    intent.setType("*/*");
-                    if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
-                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    Intent intent;
+                    if (fileChooserParams != null) {
+                        intent = fileChooserParams.createIntent();
+                    } else {
+                        intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*");
                     }
-                    startActivityForResult(Intent.createChooser(intent, "Select File"), FILE_CHOOSER_REQ);
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(intent, FILE_CHOOSER_REQ);
                     return true;
                 } catch (Exception e) {
-                    filePathCallback = null;
-                    return false;
+                    try {
+                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                        fallback.setType("*/*");
+                        fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        startActivityForResult(Intent.createChooser(fallback, "Select File"), FILE_CHOOSER_REQ);
+                        return true;
+                    } catch (Exception ex) {
+                        filePathCallback = null;
+                        Toast.makeText(MainActivity.this, "Cannot open file picker: " + ex.getMessage(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
                 }
             }
         });
@@ -191,7 +213,7 @@ public class MainActivity extends BridgeActivity {
                 }
                 int m = remainingSeconds / 60;
                 int s = remainingSeconds % 60;
-                timerText.setText(String.format("FocusWA Timer: %02d:%02d left", m, s));
+                timerText.setText(String.format("FocusWA %02d:%02d", m, s));
                 remainingSeconds--;
                 elapsedSeconds++;
                 if (elapsedSeconds % 3 == 0) applyWhatsAppFilter();
@@ -199,6 +221,19 @@ public class MainActivity extends BridgeActivity {
             }
         };
         timerHandler.post(timerRunnable);
+    }
+
+    private void triggerAttachDocument() {
+        if (waWebView == null) return;
+        String js = "(function(){"
+            + "var btn = document.querySelector('button[aria-label=\"Attach\"], [data-icon=\"plus\"], [data-icon=\"attach-menu-plus\"]');"
+            + "if (btn) { btn.click(); }"
+            + "setTimeout(function(){"
+            + "  var docInp = document.querySelector('input[type=\"file\"][accept=\"*\"], input[type=\"file\"]');"
+            + "  if (docInp) { docInp.click(); }"
+            + "}, 250);"
+            + "})();";
+        waWebView.evaluateJavascript(js, null);
     }
 
     public class WaDomBridge {
@@ -230,7 +265,7 @@ public class MainActivity extends BridgeActivity {
             + "    if (!row.querySelector('.fwa-x-btn')) {"
             + "      var btn = document.createElement('button');"
             + "      btn.className = 'fwa-x-btn';"
-            + "      btn.textContent = '✕';"
+            + "      btn.textContent = 'X';"
             + "      btn.style.cssText = 'position:absolute;right:8px;top:8px;z-index:99;background:#C2410C;color:#fff;border:none;border-radius:99px;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer;';"
             + "      btn.onclick = function(e){ e.stopPropagation(); e.preventDefault(); row.style.display='none'; if(window.FocusWADom) window.FocusWADom.hideContact(name); };"
             + "      row.style.position = 'relative';"
