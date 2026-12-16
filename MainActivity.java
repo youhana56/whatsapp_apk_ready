@@ -31,6 +31,8 @@ public class MainActivity extends BridgeActivity {
     private WebView waWebView;
     private Handler timerHandler = new Handler(Looper.getMainLooper());
     private Runnable timerRunnable;
+    private Runnable nativeWarnRunnable;
+    private Runnable nativeEndRunnable;
     private int remainingSeconds = 300;
     private int elapsedSeconds = 0;
     private String currentFilterJson = "{\"filterMode\":\"hide\",\"contacts\":[]}";
@@ -80,6 +82,74 @@ public class MainActivity extends BridgeActivity {
             elapsedSeconds = 0;
             runOnUiThread(() -> showWhatsAppOverlay());
         }
+
+        @JavascriptInterface
+        public void openNativeWhatsApp(int maxSeconds, boolean strictMode, String phone) {
+            int secs = Math.max(30, maxSeconds);
+            runOnUiThread(() -> launchNativeWhatsAppApp(secs, strictMode, phone));
+        }
+    }
+
+    private void cancelNativeTimers() {
+        if (nativeWarnRunnable != null) timerHandler.removeCallbacks(nativeWarnRunnable);
+        if (nativeEndRunnable != null) timerHandler.removeCallbacks(nativeEndRunnable);
+    }
+
+    private void launchNativeWhatsAppApp(int maxSeconds, boolean strictMode, String phone) {
+        cancelNativeTimers();
+        boolean launched = false;
+        String digits = (phone == null) ? "" : phone.replaceAll("[^0-9]", "");
+        try {
+            if (!digits.isEmpty()) {
+                Intent chatIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + digits));
+                chatIntent.setPackage("com.whatsapp");
+                if (chatIntent.resolveActivity(getPackageManager()) == null) {
+                    chatIntent.setPackage(null);
+                }
+                startActivity(chatIntent);
+                launched = true;
+            } else {
+                Intent launch = getPackageManager().getLaunchIntentForPackage("com.whatsapp");
+                if (launch == null) {
+                    launch = getPackageManager().getLaunchIntentForPackage("com.whatsapp.w4b");
+                }
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(launch);
+                    launched = true;
+                }
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Cannot open WhatsApp: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+
+        if (!launched) {
+            Toast.makeText(this, "WhatsApp app not found on this phone. Opening Web fallback.", Toast.LENGTH_SHORT).show();
+            remainingSeconds = maxSeconds;
+            elapsedSeconds = 0;
+            showWhatsAppOverlay();
+            return;
+        }
+
+        Toast.makeText(this, "FocusWA: " + (maxSeconds / 60) + "m timer started" + (strictMode ? " (Strict Mode)" : ""), Toast.LENGTH_SHORT).show();
+
+        if (maxSeconds > 60) {
+            nativeWarnRunnable = () -> Toast.makeText(MainActivity.this, "FocusWA: 1 minute left!", Toast.LENGTH_LONG).show();
+            timerHandler.postDelayed(nativeWarnRunnable, (maxSeconds - 60) * 1000L);
+        }
+
+        nativeEndRunnable = () -> {
+            bridge.getWebView().evaluateJavascript("window.onNativeSessionEnded && window.onNativeSessionEnded(" + maxSeconds + ");", null);
+            if (strictMode) {
+                Intent back = new Intent(MainActivity.this, MainActivity.class);
+                back.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(back);
+                Toast.makeText(MainActivity.this, "FocusWA Strict Mode: Time is up!", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(MainActivity.this, "FocusWA: Session time ended.", Toast.LENGTH_LONG).show();
+            }
+        };
+        timerHandler.postDelayed(nativeEndRunnable, maxSeconds * 1000L);
     }
 
     private void showWhatsAppOverlay() {
