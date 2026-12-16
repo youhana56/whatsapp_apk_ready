@@ -1,7 +1,11 @@
 package com.ecu.focuswa;
 
+import android.app.Activity;
 import android.app.Dialog;
+import android.content.ClipData;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,17 +13,19 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.getcapacitor.BridgeActivity;
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private static final int FILE_CHOOSER_REQ = 2026;
+    private ValueCallback<Uri[]> filePathCallback;
+
     private Dialog waDialog;
     private WebView waWebView;
     private Handler timerHandler = new Handler(Looper.getMainLooper());
@@ -33,6 +39,30 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         WebView mainWv = this.bridge.getWebView();
         mainWv.addJavascriptInterface(new FocusBridge(), "FocusWA");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQ) {
+            if (filePathCallback != null) {
+                Uri[] results = null;
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    ClipData clip = data.getClipData();
+                    if (clip != null && clip.getItemCount() > 0) {
+                        results = new Uri[clip.getItemCount()];
+                        for (int i = 0; i < clip.getItemCount(); i++) {
+                            results[i] = clip.getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{ data.getData() };
+                    }
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     public class FocusBridge {
@@ -70,14 +100,22 @@ public class MainActivity extends BridgeActivity {
         timerText.setTextSize(14f);
         timerText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        TextView qrBtn = new TextView(this);
+        qrBtn.setText("↻ QR / Reload");
+        qrBtn.setTextColor(Color.WHITE);
+        qrBtn.setBackgroundColor(Color.parseColor("#2F6F4E"));
+        qrBtn.setPadding(20, 10, 20, 10);
+        qrBtn.setOnClickListener(v -> { if (waWebView != null) waWebView.reload(); });
+
         TextView closeBtn = new TextView(this);
         closeBtn.setText("Lock & Exit");
         closeBtn.setTextColor(Color.WHITE);
         closeBtn.setBackgroundColor(Color.parseColor("#C2410C"));
-        closeBtn.setPadding(24, 10, 24, 10);
+        closeBtn.setPadding(20, 10, 20, 10);
         closeBtn.setOnClickListener(v -> closeWhatsAppOverlay());
 
         topBar.addView(timerText);
+        topBar.addView(qrBtn);
         topBar.addView(closeBtn);
 
         waWebView = new WebView(this);
@@ -87,6 +125,8 @@ public class MainActivity extends BridgeActivity {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setDatabaseEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(true);
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
         ws.setBuiltInZoomControls(true);
@@ -98,6 +138,28 @@ public class MainActivity extends BridgeActivity {
         cm.setAcceptThirdPartyCookies(waWebView, true);
 
         waWebView.addJavascriptInterface(new WaDomBridge(), "FocusWADom");
+        waWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                try {
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
+                    startActivityForResult(Intent.createChooser(intent, "Select File"), FILE_CHOOSER_REQ);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
+            }
+        });
         waWebView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -110,7 +172,14 @@ public class MainActivity extends BridgeActivity {
         root.addView(topBar);
         root.addView(waWebView);
         waDialog.setContentView(root);
-        waDialog.setOnDismissListener(d -> { stopOverlayTimer(); int secs = elapsedSeconds; elapsedSeconds = 0; if (secs > 0) bridge.getWebView().evaluateJavascript("window.onNativeSessionEnded && window.onNativeSessionEnded(" + secs + ");", null); });
+        waDialog.setOnDismissListener(d -> {
+            stopOverlayTimer();
+            int secs = elapsedSeconds;
+            elapsedSeconds = 0;
+            if (secs > 0) {
+                bridge.getWebView().evaluateJavascript("window.onNativeSessionEnded && window.onNativeSessionEnded(" + secs + ");", null);
+            }
+        });
         waDialog.show();
 
         timerRunnable = new Runnable() {
